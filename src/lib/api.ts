@@ -40,8 +40,23 @@ export function createJob(input: CreateJobInput): Promise<CreatedJob> {
   });
 }
 
-export function listJobs(limit = 8): Promise<JobListItem[]> {
-  return request<JobListItem[]>(`/api/recent-verifications?limit=${limit}`);
+export interface JobListParams {
+  text?: string;
+  status?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export function listJobs(params: JobListParams = {}): Promise<JobListItem[]> {
+  const query = new URLSearchParams();
+  const text = params.text?.trim();
+  const status = params.status?.trim();
+  if (text) query.set("text", text);
+  if (status && status !== "all") query.set("status", status);
+  if (params.limit !== undefined) query.set("limit", String(params.limit));
+  if (params.offset !== undefined) query.set("offset", String(params.offset));
+  const search = query.toString();
+  return request<JobListItem[]>(`/api/recent-verifications${search ? `?${search}` : ""}`);
 }
 
 export function getJob(id: string): Promise<Job> {

@@ -1,8 +1,9 @@
-import { getJob, listJobs } from "@/lib/api";
+import { getJob, listJobs, type JobListParams } from "@/lib/api";
 import type { JobStatus, RecentJob, VerificationMode } from "@/types/job";
 
 const storageKey = "khoai-logic-recent-jobs";
-const maxRecentJobs = 8;
+export const recentPageSize = 8;
+const maxRecentJobs = 50;
 const modes: VerificationMode[] = ["full", "logic_only"];
 const statuses: JobStatus[] = ["queued", "running", "completed", "failed", "rejected"];
 
@@ -40,11 +41,32 @@ export function saveRecentJob(job: RecentJob): void {
   }
 }
 
-export async function fetchRecentJobs(): Promise<RecentJob[]> {
-  const items = await listJobs(maxRecentJobs);
+export interface RecentJobPage {
+  jobs: RecentJob[];
+  hasMore: boolean;
+}
+
+function normalizeSearchText(value: string): string {
+  return value.toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+}
+
+export function filterStoredRecentJobs(params: JobListParams = {}): RecentJobPage {
+  const limit = params.limit ?? recentPageSize;
+  const offset = params.offset ?? 0;
+  const text = normalizeSearchText(params.text?.trim() ?? "");
+  const status = params.status && params.status !== "all" ? params.status : null;
+  const matches = readRecentJobs().filter((job) => (!text || normalizeSearchText(job.claim).includes(text)) && (!status || job.status === status));
+  return { jobs: matches.slice(offset, offset + limit), hasMore: matches.length > offset + limit };
+}
+
+export async function fetchRecentJobs(params: JobListParams = {}): Promise<RecentJobPage> {
+  const limit = params.limit ?? recentPageSize;
+  const items = await listJobs({ ...params, limit: limit + 1 });
+  const pageItems = items.slice(0, limit);
   const stored = new Map(readRecentJobs().map((job) => [job.id, job]));
-  return Promise.all(items.map(async (item) => {
+  const jobs = await Promise.all(pageItems.map(async (item) => {
     const mode = stored.get(item.id)?.mode ?? (await getJob(item.id)).mode;
     return { id: item.id, claim: item.text, mode, status: item.status, created_at: item.created_at };
   }));
+  return { jobs, hasMore: items.length > limit };
 }
