@@ -4,7 +4,7 @@ import type { Job } from "@/types/job";
 export function JobSummaryCards({ job }: { job: Job }) {
   const subClaims = job.sub_claims ?? [];
   const leanFiles = job.lean_files ?? [];
-  const hasLean = leanFiles.length > 0 || subClaims.some((item) => item.lean_verdict !== "SKIPPED");
+  const hasLean = leanFiles.some((file) => file.content.trim() !== "") || subClaims.some((item) => item.lean_verdict !== "SKIPPED");
   const proved = subClaims.filter((item) => item.lean_verdict === "PROVED").length;
   const refuted = subClaims.filter((item) => item.lean_verdict === "REFUTED").length;
   const sources = new Set(Object.values(job.evidence ?? {}).flatMap((item) => item.candidates).map((item) => item.url));

@@ -36,7 +36,7 @@ export function createJob(input: CreateJobInput): Promise<CreatedJob> {
   return request<CreatedJob>(proxyPath, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ claim: input.claim, mode: input.mode, ...(email ? { email } : {}) }),
+    body: JSON.stringify({ claim: input.claim, mode: input.mode, ...(email ? { email } : {}), ...(input.source_urls?.length ? { source_urls: input.source_urls } : {}) }),
   });
 }
 

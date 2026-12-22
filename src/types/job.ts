@@ -8,6 +8,7 @@ export interface CreateJobInput {
   claim: string;
   mode: VerificationMode;
   email?: string;
+  source_urls?: string[];
 }
 
 export interface JobListItem {
