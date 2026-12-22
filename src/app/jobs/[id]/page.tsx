@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -13,8 +13,10 @@ import { JobSummaryCards } from "@/components/job/JobSummaryCards";
 import { OverallNote } from "@/components/job/OverallNote";
 import { SubClaimCard } from "@/components/job/SubClaimCard";
 import { TechnicalTabs } from "@/components/job/TechnicalTabs";
+import { JobFeedback } from "@/components/job/JobFeedback";
 import { getJob } from "@/lib/api";
 import { saveRecentJob } from "@/lib/recent-jobs";
+import { getOrCreateVoterId } from "@/lib/voter";
 
 function JobSkeleton({ running = false }: { running?: boolean }) {
   return <div role="status" aria-label={running ? "Đang xử lý nhận định" : "Đang tải báo cáo"} className="space-y-6"><p className="flex items-center gap-2 text-sm font-medium text-teal-800"><LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> {running ? "Đang phân tích nhận định và chuẩn bị báo cáo..." : "Đang tải báo cáo kiểm chứng..."}</p><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-28" />)}</div><Skeleton className="h-36" /><Skeleton className="h-60" /></div>;
@@ -23,9 +25,10 @@ function JobSkeleton({ running = false }: { running?: boolean }) {
 export default function JobPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
+  const [voterId] = useState<string | null>(getOrCreateVoterId);
   const query = useQuery({
-    queryKey: ["job", id],
-    queryFn: () => getJob(id),
+    queryKey: ["job", id, voterId],
+    queryFn: () => getJob(id, voterId ?? undefined),
     enabled: Boolean(id),
     refetchInterval: (current) => current.state.status === "error" || (current.state.data && ["completed", "failed", "rejected"].includes(current.state.data.status)) ? false : 3000,
   });
@@ -50,6 +53,7 @@ export default function JobPage() {
         <OverallNote note={result?.overall_note ?? ""} />
         <section aria-labelledby="subclaims-title"><div className="mb-4 flex flex-wrap items-baseline justify-between gap-2"><h2 id="subclaims-title" className="text-xl font-bold text-slate-900">Phân tích từng ý</h2><span className="text-xs text-slate-500">Logic và bằng chứng được đánh giá riêng</span></div>{subClaims.length ? <div className="space-y-4">{subClaims.map((item, index) => <SubClaimCard key={`${item.id}-${index}`} subClaim={item} mode={job.mode} index={index} />)}</div> : <Card className="p-6 text-sm text-slate-500">Báo cáo chưa có ý nhỏ để hiển thị.</Card>}</section>
         <TechnicalTabs summary={result?.summary ?? ""} files={files} subClaims={subClaims} />
+        <JobFeedback key={job.id} job={job} voterId={voterId ?? null} />
       </>}
     </>}
   </main>;

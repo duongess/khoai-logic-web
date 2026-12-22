@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/api/verification", destination: `${apiBaseUrl}/api/v1/verify` },
       { source: "/api/verification/:id", destination: `${apiBaseUrl}/api/v1/jobs/:id` },
+      { source: "/api/verification/:id/vote", destination: `${apiBaseUrl}/api/v1/jobs/:id/vote` },
       { source: "/api/recent-verifications", destination: `${apiBaseUrl}/api/v1/jobs` },
     ];
   },

@@ -2,6 +2,7 @@ export type VerificationMode = "full" | "logic_only";
 export type JobStatus = "queued" | "running" | "completed" | "failed" | "rejected";
 export type LeanVerdict = "PROVED" | "REFUTED" | "GAP" | "SKIPPED";
 export type EvidenceStatus = "disabled" | "ok" | "no_results" | "error_429" | "timeout" | "error" | "skipped";
+export type JobVote = "agree" | "disagree";
 
 export interface CreateJobInput {
   claim: string;
@@ -93,6 +94,22 @@ export interface Job {
   updated_at: string;
   started_at: string | null;
   completed_at: string | null;
+  agree_count?: number;
+  disagree_count?: number;
+  my_vote?: JobVote | null;
+}
+
+export interface VoteJobInput {
+  voter_id: string;
+  vote: JobVote | null;
+  reason?: string | null;
+}
+
+export interface VoteJobResult {
+  job_id: string;
+  agree_count: number;
+  disagree_count: number;
+  my_vote: JobVote | null;
 }
 
 export interface CreatedJob extends Job {

@@ -1,4 +1,4 @@
-import type { ApiEnvelope, CreateJobInput, CreatedJob, Job, JobListItem } from "@/types/job";
+import type { ApiEnvelope, CreateJobInput, CreatedJob, Job, JobListItem, VoteJobInput, VoteJobResult } from "@/types/job";
 
 const proxyPath = "/api/verification";
 
@@ -59,6 +59,15 @@ export function listJobs(params: JobListParams = {}): Promise<JobListItem[]> {
   return request<JobListItem[]>(`/api/recent-verifications${search ? `?${search}` : ""}`);
 }
 
-export function getJob(id: string): Promise<Job> {
-  return request<Job>(`${proxyPath}/${encodeURIComponent(id)}`);
+export function getJob(id: string, voterId?: string): Promise<Job> {
+  const query = voterId ? `?${new URLSearchParams({ voter_id: voterId })}` : "";
+  return request<Job>(`${proxyPath}/${encodeURIComponent(id)}${query}`);
+}
+
+export function voteJob(id: string, input: VoteJobInput): Promise<VoteJobResult> {
+  return request<VoteJobResult>(`${proxyPath}/${encodeURIComponent(id)}/vote`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
 }
