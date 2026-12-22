@@ -2,11 +2,11 @@ import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { EvidenceList } from "@/components/job/EvidenceList";
 import { evidenceLabel, logicLabel } from "@/lib/format";
-import type { SubClaim, VerificationMode } from "@/types/job";
+import type { Evidence, SubClaim, VerificationMode } from "@/types/job";
 
-export function SubClaimCard({ subClaim, mode, index }: { subClaim: SubClaim; mode: VerificationMode; index: number }) {
+export function SubClaimCard({ subClaim, evidence: evidenceData, mode, index }: { subClaim: SubClaim; evidence: Evidence; mode: VerificationMode; index: number }) {
   const logic = logicLabel(subClaim.lean_verdict);
-  const evidence = evidenceLabel(subClaim.evidence.status);
+  const evidence = evidenceLabel(evidenceData.status);
   return <Card className="p-5 sm:p-6">
     <div className="mb-2 text-xs font-bold uppercase tracking-widest text-teal-700">Ý {index + 1} · {subClaim.id}</div>
     <h3 className="text-lg font-bold leading-7 text-slate-900">{subClaim.text}</h3>
@@ -16,6 +16,6 @@ export function SubClaimCard({ subClaim, mode, index }: { subClaim: SubClaim; mo
       <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Bằng chứng thực tế</p><Badge tone={mode === "logic_only" ? "slate" : evidence.tone}>{mode === "logic_only" ? "Không kiểm tra" : evidence.label}</Badge></div>
     </div>
     {subClaim.explanation?.trim() && <div className="mt-5"><h4 className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">Giải thích</h4><p className="whitespace-pre-line text-sm leading-7 text-slate-700">{subClaim.explanation}</p></div>}
-    <EvidenceList evidence={subClaim.evidence} logicOnly={mode === "logic_only"} />
+    <EvidenceList evidence={evidenceData} logicOnly={mode === "logic_only"} />
   </Card>;
 }

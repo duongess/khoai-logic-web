@@ -55,7 +55,6 @@ export interface SubClaim {
   quote: string;
   lean_verdict: LeanVerdict;
   axioms_used: string[];
-  evidence: Evidence;
   explanation: string;
 }
 
@@ -69,11 +68,6 @@ export interface VerificationResult {
   job_id: string;
   status: "complete" | "partial";
   reason: string | null;
-  sub_claims: SubClaim[];
-  lean_files: LeanFile[];
-  lean_report: string;
-  summary: string;
-  overall_note: string;
   verified_at: string;
 }
 
@@ -88,6 +82,9 @@ export interface Job {
   sub_claims: SubClaim[] | null;
   evidence: Record<string, Evidence> | null;
   lean_files: LeanFile[] | null;
+  lean_report: string | null;
+  summary: string | null;
+  overall_note: string | null;
   result: VerificationResult | null;
   error: string | null;
   created_at: string;
