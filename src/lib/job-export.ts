@@ -4,7 +4,7 @@ const metadataFields = new Set([
   "id", "job_id", "created_at", "updated_at", "started_at", "completed_at",
   "verified_at", "email", "voter_id", "my_vote", "agree_count", "disagree_count",
 ]);
-const reportFields = new Set(["sub_claims", "evidence", "lean_files", "lean_report", "summary", "overall_note"]);
+const reportFields = new Set(["sub_claims", "evidence", "lean_files", "lean_report", "summary", "overall_note", "definitions_and_criteria", "comparison_cases"]);
 
 function withoutMetadata(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(withoutMetadata);
@@ -39,5 +39,7 @@ export function jobJsonForCopy(job: Job): string {
   if (job.lean_report !== null) content.lean_report = job.lean_report;
   if (job.summary !== null) content.summary = job.summary;
   if (job.overall_note !== null) content.overall_note = job.overall_note;
+  if (job.definitions_and_criteria) content.definitions_and_criteria = withoutMetadata(job.definitions_and_criteria);
+  if (job.comparison_cases) content.comparison_cases = withoutMetadata(job.comparison_cases);
   return JSON.stringify(content, null, 2);
 }

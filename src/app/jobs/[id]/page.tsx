@@ -14,6 +14,7 @@ import { OverallNote } from "@/components/job/OverallNote";
 import { SubClaimCard } from "@/components/job/SubClaimCard";
 import { TechnicalTabs } from "@/components/job/TechnicalTabs";
 import { JobFeedback } from "@/components/job/JobFeedback";
+import { ReferenceFrame } from "@/components/job/ReferenceFrame";
 import { getJob } from "@/lib/api";
 import { saveRecentJob } from "@/lib/recent-jobs";
 import { getOrCreateVoterId } from "@/lib/voter";
@@ -55,6 +56,7 @@ export default function JobPage() {
       {job.status === "completed" && <>
         <JobSummaryCards job={job} />
         <OverallNote note={job.overall_note ?? ""} />
+        <ReferenceFrame job={job} />
         <section aria-labelledby="subclaims-title"><div className="mb-4 flex flex-wrap items-baseline justify-between gap-2"><h2 id="subclaims-title" className="text-xl font-bold text-slate-900">Phân tích từng ý</h2><span className="text-xs text-slate-500">Logic và bằng chứng được đánh giá riêng</span></div>{subClaims.length ? <div className="space-y-4">{subClaims.map((item, index) => <SubClaimCard key={`${item.id}-${index}`} subClaim={item} evidence={job.evidence?.[item.id] ?? missingEvidence} mode={job.mode} index={index} />)}</div> : <Card className="p-6 text-sm text-slate-500">Báo cáo chưa có ý nhỏ để hiển thị.</Card>}</section>
         <TechnicalTabs summary={job.summary ?? ""} files={files} subClaims={subClaims} />
         <JobFeedback key={job.id} job={job} voterId={voterId ?? null} />

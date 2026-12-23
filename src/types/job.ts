@@ -65,6 +65,23 @@ export interface LeanFile {
   content: string;
 }
 
+export interface DefinitionAndCriteria {
+  term: string;
+  criteria: string[];
+  sources: string[];
+}
+
+export interface ComparisonCase {
+  entity: string;
+  reason: string;
+  url: string;
+}
+
+export interface ComparisonCases {
+  positive: ComparisonCase[];
+  negative: ComparisonCase[];
+}
+
 export interface VerificationResult {
   job_id: string;
   status: "complete" | "partial";
@@ -86,6 +103,8 @@ export interface Job {
   lean_report: string | null;
   summary: string | null;
   overall_note: string | null;
+  definitions_and_criteria?: DefinitionAndCriteria[] | null;
+  comparison_cases?: ComparisonCases | null;
   result: VerificationResult | null;
   error: string | null;
   created_at: string;
